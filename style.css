@@ -1,0 +1,38 @@
+/* ==========================================================================
+   Simple base styling — edit colors, fonts, or layout freely.
+   ========================================================================== */
+
+:root {
+  --page-bg: #1e2430;
+  --canvas-border: #11151c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--page-bg);
+  font-family: system-ui, -apple-system, sans-serif;
+  user-select: none;
+}
+
+.game-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game-canvas {
+  display: block;
+  border: 3px solid var(--canvas-border);
+  border-radius: 6px;
+  cursor: pointer;
+  touch-action: manipulation; /* Prevents double-tap zoom on mobile */
+}
