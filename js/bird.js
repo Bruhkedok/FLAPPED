@@ -45,12 +45,15 @@ class Bird {
   }
 
   draw(ctx) {
-    // Simple rectangle placeholder — swap with a sprite or custom shape anytime
-    ctx.fillStyle = CONFIG.COLORS.BIRD;
-    ctx.strokeStyle = CONFIG.COLORS.BIRD_BORDER;
-    ctx.lineWidth = 2;
+    ctx.fillStyle = "red";
+    ctx.fillRect(this.x, this.y, 34, 24);
 
-    ctx.fillRect(this.x, this.y, this.width, this.height);
-    ctx.strokeRect(this.x, this.y, this.width, this.height);
-  }
+    ctx.drawImage(
+        birdSprite,
+        this.x - 10,
+        this.y - 10,
+        60,
+        60
+    );
+}
 }

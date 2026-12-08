@@ -2,8 +2,15 @@
    GAME MODULE
    Main loop, state management ('ready', 'playing', 'gameover'), input, & UI.
    ========================================================================== */
+const birdSprite = new Image();
 
-class Game {
+birdSprite.onload = () => console.log("Bird sprite loaded successfully.");
+birdSprite.onerror = () => console.error("Failed to load bird sprite.");
+
+birdSprite.src = "assets/eren.png";
+
+
+   class Game {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
