@@ -44,16 +44,42 @@ class Bird {
     };
   }
 
-  draw(ctx) {
-    ctx.fillStyle = "red";
-    ctx.fillRect(this.x, this.y, 34, 24);
 
-    ctx.drawImage(
-        birdSprite,
-        this.x - 10,
-        this.y - 10,
-        60,
-        60
+  getBounds() {
+    return {
+      left: this.x,
+      right: this.x + this.width,
+      top: this.y,
+      bottom: this.y + this.height,
+    };
+  }
+
+  draw(ctx) {
+    ctx.save();
+
+    // Move rotation origin to bird center
+    ctx.translate(
+      this.x + this.width / 2,
+      this.y + this.height / 2
     );
-}
+
+    // Calculate tilt
+    const angle = Math.max(
+      -0.5,
+      Math.min(0.8, this.velocityY / 600)
+    );
+
+    ctx.rotate(angle);
+
+    // Draw bird sprite
+    ctx.drawImage(
+      birdSprite,
+      -this.width / 2,
+      -this.height / 2,
+      this.width,
+      this.height
+    );
+
+    ctx.restore();
+  }
 }

@@ -9,6 +9,8 @@ birdSprite.onerror = () => console.error("Failed to load bird sprite.");
 
 birdSprite.src = "assets/eren.png";
 
+const grokSprite = new Image();
+grokSprite.src = "assets/grok.png";
 
    class Game {
   constructor(canvas) {
@@ -20,6 +22,7 @@ birdSprite.src = "assets/eren.png";
 
     this.bird = new Bird();
     this.pipes = new PipeManager();
+    this.grok = new grok();
 
     this.state = "ready"; // 'ready' | 'playing' | 'gameover'
     this.score = 0;
@@ -75,9 +78,9 @@ birdSprite.src = "assets/eren.png";
       return;
     }
 
-    if (this.state === "gameover") {
-      this.resetGame();
-    }
+  else if (this.state === "gameover" || this.state === "victory") {
+    this.resetGame();
+}
   }
 
   resetGame() {
@@ -95,30 +98,43 @@ birdSprite.src = "assets/eren.png";
     }
   }
 
-  update(dt) {
-    if (this.state !== "playing") {
-      return;
+ update(dt) {
+    if (this.state === "playing") {
+        this.bird.update(dt);
+
+        const birdBounds = this.bird.getBounds();
+
+       this.pipes.update(dt, birdBounds, () => {
+    this.score += 1;
+
+    if (this.score >= 15) {
+        this.state = "victory";
+
+        if (this.score > this.bestScore) {
+            this.bestScore = this.score;
+            this.saveBestScore();
+        }
+    }
+});
+
+        const groundY = CONFIG.CANVAS_HEIGHT - CONFIG.GROUND_HEIGHT;
+        const hitGround = birdBounds.bottom >= groundY;
+        const hitPipe = this.pipes.checkCollision(birdBounds);
+
+        if (hitGround) {
+            this.bird.y = groundY - this.bird.height;
+            this.endGame();
+        } else if (hitPipe) {
+            this.endGame();
+        }
     }
 
-    this.bird.update(dt);
-    const birdBounds = this.bird.getBounds();
+    // Grok follows Eren visually
+    this.grok.update(dt);
 
-    this.pipes.update(dt, birdBounds, () => {
-      this.score += 1;
-    });
-
-    const groundY = CONFIG.CANVAS_HEIGHT - CONFIG.GROUND_HEIGHT;
-    const hitGround = birdBounds.bottom >= groundY;
-    const hitPipe = this.pipes.checkCollision(birdBounds);
-
-    if (hitGround) {
-      this.bird.y = groundY - this.bird.height;
-      this.endGame();
-    } else if (hitPipe) {
-      this.endGame();
-    }
-  }
-
+    this.grok.x += (this.bird.x - 55 - this.grok.x) * 3 * dt;
+    this.grok.y += (this.bird.y - this.grok.y) * 3 * dt;
+}
   drawBackground() {
     this.ctx.fillStyle = CONFIG.COLORS.SKY;
     this.ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
@@ -172,6 +188,7 @@ birdSprite.src = "assets/eren.png";
     this.pipes.draw(this.ctx);
     this.drawGround();
     this.bird.draw(this.ctx);
+    this.grok.draw(this.ctx);
 
     if (this.state === "playing") {
       this.drawScore();
@@ -183,6 +200,13 @@ birdSprite.src = "assets/eren.png";
         "Press Space / Up or Click to Restart",
       ]);
     }
+    else if (this.state === "victory") {
+    this.drawMessage("YOU WIN!", [
+        "Eren escaped Grok!",
+        "You scored 15 points!",
+        "Click to play again"
+    ]);
+}
   }
 
   start() {
